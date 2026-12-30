@@ -27,3 +27,83 @@ h1,h2{font-family:'Aref Ruqaa',serif;color:#c8962e;line-height:1.6}
 <body>
 
 <main id="game">
+<h1>ميس، عندك مفاجأة 🎁</h1>
+  <p>بس أول لازم تكسبيها! لاقي كل صورتين متشابهتين.</p>
+  <div id="grid"></div>
+  <p id="score">0 من 6</p>
+</main>
+
+<section id="mail" hidden>
+  <h1>برافو يا ميس! 🎉</h1>
+  <button id="env">💌</button>
+  <p>اكبسي على الرسالة لتفتحيها</p>
+</section>
+
+<article id="letter" hidden>
+  <h2>كل عام وإنتِ بخير 🎂</h2>
+  <p><b>أختي الغالية ميس،</b></p>
+  <p>اليوم مش يوم عادي، اليوم عيد ميلادك، وحبيت أعملك إشي غير عن كل مرة.</p>
+  <p>إنتِ مش بس أختي، إنتِ فرحة البيت وضحكته الحلوة، ووجودك بحياتنا نعمة.</p>
+  <p>بتمنالك سنة مليانة صحة وسعادة ونجاح، وإن كل إشي بتتمنيه يصير أحلى مما تخيلتي. الله يحفظك ويخليكِ إلنا.</p>
+  <p>كل عام وإنتِ بألف خير 💛</p>
+  <p class="from">من أخوكِ ليث</p>
+</article>
+
+<script>
+const $ = id => document.getElementById(id);
+const icons = ['🎂','🎁','🎈','🌸','👑','💗'];
+const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+let first = null, lock = false, found = 0;
+
+deck.forEach(icon => {
+  const c = document.createElement('button');
+  c.className = 'card';
+  c.textContent = '✨';
+  c.dataset.i = icon;
+  c.onclick = () => {
+    if (lock || c === first || c.classList.contains('done')) return;
+    c.textContent = icon;
+    c.classList.add('open');
+    if (!first) { first = c; return; }
+    const a = first;
+    first = null;
+    if (a.dataset.i === icon) {
+      a.classList.add('done');
+      c.classList.add('done');
+      $('score').textContent = ++found + ' من 6';
+      if (found === 6) setTimeout(() => {
+        $('game').hidden = true;
+        $('mail').hidden = false;
+        rain();
+      }, 700);
+    } else {
+      lock = true;
+      setTimeout(() => {
+        [a, c].forEach(x => { x.textContent = '✨'; x.classList.remove('open'); });
+        lock = false;
+      }, 800);
+    }
+  };
+  $('grid').appendChild(c);
+});
+
+function rain() {
+  for (let i = 0; i < 40; i++) {
+    const e = document.createElement('div');
+    e.className = 'fall';
+    e.textContent = ['💗','✨','🌸','💛','🎈'][i % 5];
+    e.style.left = Math.random() * 95 + 'vw';
+    e.style.animationDelay = Math.random() * 2 + 's';
+    document.body.appendChild(e);
+    setTimeout(() => e.remove(), 8000);
+  }
+}
+
+$('env').onclick = () => {
+  $('mail').hidden = true;
+  $('letter').hidden = false;
+  rain();
+};
+</script>
+</body>
+</html>
